@@ -11,6 +11,8 @@ Rails.application.routes.draw do
     get  :new_ship, on: :member
   end
 
+  get "admin", to: "admin#index", as: :admin
+
   get "dashboard", to: "dashboard#index", as: :dashboard
   root "home#index", as: :home
 

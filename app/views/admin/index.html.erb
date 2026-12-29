@@ -1,0 +1,106 @@
+<%= stylesheet_link_tag "pages/admin/index" %>
+
+<% stages = [
+  "Total sign ups",
+  "Total setup",
+  "With project",
+  "With project ship",
+  "With approved project ship"
+] %>
+
+<% total = @funnel.first.to_i %>
+<% chart_width = 600 %>
+<% row_height = 52 %>
+<% bar_height = 30 %>
+<% chart_height = ((@funnel.length - 1) * row_height) + bar_height %>
+<% bars = @funnel.each_with_index.map do |count, index|
+  width = total.positive? ? [count.to_f / total * chart_width, 10].max : 10
+  { width: width.round(2), x: ((chart_width - width) / 2.0).round(2), y: index * row_height }
+end %>
+
+<div class="admin">
+  <header class="admin__header">
+    <h1 class="admin__title">Admin</h1>
+  </header>
+
+  <section class="funnel-panel">
+    <h2 class="admin__title-small">Funnel</h2>
+    <p class="admin__subtitle">Everyone who joined, all time. Not affected by the period.</p>
+    <div class="funnel-panel__body">
+      <div class="funnel-chart">
+        <svg class="funnel-chart__svg" viewBox="0 0 <%= chart_width %> <%= chart_height %>" aria-hidden="true">
+          <defs>
+            <linearGradient id="funnel-bar-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="funnel-chart__stop funnel-chart__stop--top"/>
+              <stop offset="100%" class="funnel-chart__stop funnel-chart__stop--bottom"/>
+            </linearGradient>
+          </defs>
+
+          <% bars.each_cons(2) do |bar, next_bar| %>
+            <polygon points="<%= bar[:x] %>,<%= bar[:y] + bar_height %> <%= bar[:x] + bar[:width] %>,<%= bar[:y] + bar_height %> <%= next_bar[:x] + next_bar[:width] %>,<%= next_bar[:y] %> <%= next_bar[:x] %>,<%= next_bar[:y] %>"
+                     fill="url(#funnel-bar-gradient)" opacity="0.55"/>
+          <% end %>
+
+          <% bars.each do |bar| %>
+            <rect x="<%= bar[:x] %>" y="<%= bar[:y] %>" width="<%= bar[:width] %>" height="<%= bar_height %>" rx="3" fill="url(#funnel-bar-gradient)"/>
+          <% end %>
+        </svg>
+      </div>
+
+      <ol class="funnel-list">
+        <% @funnel.each_with_index do |count, index| %>
+          <% count = count.to_i %>
+          <% previous = index.zero? ? nil : @funnel[index - 1].to_i %>
+          <% step_percent = previous&.positive? ? (count.to_f / previous * 100) : nil %>
+          <li class="funnel-list__row">
+            <span class="funnel-list__label"><%= stages[index] %></span>
+            <span class="funnel-list__count num"><%= number_with_delimiter(count) %></span>
+            <span class="funnel-list__percent">
+              <% if index.zero? %>
+                everyone
+              <% else %>
+                <%= number_to_percentage(step_percent || 0, precision: 1) %> of previous
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+  <section class="stats-panel">
+    <div class="stats-row">
+        <div class="stat-item">
+            <strong>
+                Users
+            </strong>
+            <p>
+                <%= @users_count %>
+            </p>
+        </div>
+        <div class="stat-item">
+            <strong>
+                Projects
+            </strong>
+            <p>
+                <%= @projects_count %>
+            </p>
+        </div>
+        <div class="stat-item">
+            <strong>
+                Referrals - Complete
+            </strong>
+            <p>
+                <%= @total_approved_referrals %>
+            </p>
+        </div>
+        <div class="stat-item">
+            <strong>
+                Referrals - Pending
+            </strong>
+            <p>
+                <%= @total_pending_referrals %>
+            </p>
+        </div>
+    </div>
+  </section>
+</div>
