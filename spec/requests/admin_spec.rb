@@ -34,10 +34,15 @@ RSpec.describe "Admins", type: :request do
         approved_setup_user = create(:user, hackatime_token: "token")
         project = create(:project, user: approved_setup_user)
         create(:ship, project: project, status: :approved)
+        hackatime_project = create(:hackatime_project, user: approved_setup_user, name: "Hackatime", seconds: 15 * 60)
+        ProjectHackatimeProject.create!(project: project, hackatime_project: hackatime_project)
+        create(:devlog, project: project)
 
         pending_setup_user = create(:user, hackatime_token: "token")
         project = create(:project, user: pending_setup_user)
         create(:ship, project: project, status: :pending)
+        short_hackatime_project = create(:hackatime_project, user: pending_setup_user, name: "Short", seconds: 60)
+        ProjectHackatimeProject.create!(project: project, hackatime_project: short_hackatime_project)
 
         project_only_setup_user = create(:user, hackatime_token: "token")
         create(:project, user: project_only_setup_user)
@@ -58,7 +63,7 @@ RSpec.describe "Admins", type: :request do
         funnel_counts = document.css(".funnel-list__count").map { |el| el.text.strip }
         stat_counts = document.css(".stat-item p").map { |el| el.text.strip }
 
-        expect(funnel_counts).to eq(%w[7 4 4 3 2])
+        expect(funnel_counts).to eq(%w[7 4 4 1 1 3 2])
         expect(stat_counts).to eq(%w[7 4 1 1])
       end
     end

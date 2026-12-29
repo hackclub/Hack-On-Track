@@ -10,6 +10,8 @@ class AdminController < ApplicationController
         User.count, # Total Sign Ups
         setup_users.count, # Total Setup
         setup_users.joins(:projects).distinct.count, # With Project
+        setup_users.joins(projects: :hackatime_projects).where("hackatime_projects.seconds >= ?", 15 * 60).distinct.count, # With 15mins Hackatime
+        setup_users.joins(:devlogs).distinct.count, # With Devlog
         setup_users.joins(:ships).distinct.count, # With Project Ship
         setup_users.joins(:ships).where(ships: { status: :approved }).distinct.count # With Approved Project Ship
         # With Shop Item Ordered  - To be added later
