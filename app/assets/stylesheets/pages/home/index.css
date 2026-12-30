@@ -241,7 +241,8 @@ h3 {
 }
 
 .flight-path::before,
-.faq-section::before {
+.faq-section::before,
+.prizes::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -388,6 +389,140 @@ h3 {
 
 .sign:hover p {
     color: var(--text);
+}
+
+/* Prizes */
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.white-sticker__fill {
+  flood-color: var(--white);
+}
+
+#white-sticker > * {
+  color-interpolation-filters: sRGB;
+}
+
+.prizes {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4.5rem, 9vw, 6.5rem) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 88% 8%, rgb(134 212 92 / 0.12), transparent 42%),
+    radial-gradient(ellipse at 6% 85%, rgb(255 123 143 / 0.14), transparent 44%),
+    linear-gradient(180deg, var(--space-900) 0%, var(--space-700) 50%, var(--space-800) 100%);
+}
+
+.prizes__viewport {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem clamp(1.25rem, 5vw, 2.5rem) 0.9rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prizes__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.prizes__viewport:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.prizes__track {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.prize {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 clamp(16rem, 24vw, 21rem);
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 1.9rem);
+  border: 2px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface-card);
+  box-shadow: 4px 5px 0 var(--space-950);
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+
+.prize:hover {
+  border-color: var(--border-strong);
+}
+
+.prize img {
+  display: block;
+  width: min(100%, 13rem);
+  height: 9.5rem;
+  padding: 0.5rem;
+  object-fit: contain;
+  margin-bottom: 1.1rem;
+  filter: url(#white-sticker);
+}
+
+.prize strong {
+  color: var(--text);
+  font-family: "MatchaSquishy", "Barlow", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.prize p {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.prize p:last-child {
+  margin-top: 0.7rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--moon-lime);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sticker-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.sticker-fg {
+  position: relative;
+  display: block;
+}
+
+.sticker-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Turns non-transparent pixels solid white */
+  filter: brightness(0) invert(1)
+    /* Expands outward for padding around the silhouette */
+    drop-shadow(0 0 8px white)
+    drop-shadow(0 0 8px white)
+    drop-shadow(3px 0 0 white)
+    drop-shadow(-3px 0 0 white)
+    drop-shadow(0 3px 0 white)
+    drop-shadow(0 -3px 0 white);
 }
 
 /* FAQ */
@@ -607,6 +742,7 @@ h3 {
     }
 
     .sign,
+    .prize,
     .faq-question,
     .faq-question-text::after,
     .faq-answer {

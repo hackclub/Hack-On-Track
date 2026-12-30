@@ -44,6 +44,162 @@
     </div>
 </section>
 
+<section class="prizes" aria-label="Prizes">
+  <div class="prizes__viewport" tabindex="0" role="group" aria-label="Prize cards">
+    <div class="prizes__track">
+      <div class="prize">
+        <%= image_tag "prizes/t480.png", alt: "ThinkPad T480 laptop" %>
+        <strong>Laptops</strong>
+        <p>Thinkpad T480 to Framework 16</p>
+        <p>60-500 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/ruby.png", alt: "A real ruby gemstone" %>
+        <strong>A Real Ruby</strong>
+        <p>20 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/orpheus_train_outlined.png", alt: "Orpheus train sticker" %>
+        <strong>Custom Stickers</strong>
+        <p>1-2 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/hcb_grant.png", alt: "Grants" %>
+        <strong>Grants</strong>
+        <p>For PC / Homelabs / Pehiperals / Hosting</p>
+        <p>$5 stackable - 1 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/ipad.png", alt: "Apple IPad" %>
+        <strong>Ipad</strong>
+        <p>95 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/logitech_3s_mouse.png", alt: "Logitech Mouse" %>
+        <strong>Logitech MX 3S Master</strong>
+        <p>24 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/flipper.png", alt: "Flipper Zero" %>
+        <strong>Flipper Zero</strong>
+        <p>45 hours</p>
+      </div>
+      <div class="prize">
+        <%= image_tag "prizes/wacom_tablet.png", alt: "Drawing Tablet" %>
+        <strong>Drawing Tablet</strong>
+        <p>15 hours</p>
+      </div>
+    </div>
+  </div>
+  <%= javascript_tag nonce: true do %>
+    document.querySelectorAll(".prizes").forEach((section) => {
+      const viewport = section.querySelector(".prizes__viewport");
+      const track = section.querySelector(".prizes__track");
+      if (!viewport || !track) return;
+
+      const originals = Array.from(track.querySelectorAll(".prize"));
+      if (originals.length === 0) return;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const AUTO_SPEED = 45;
+      let clones = [];
+      let loopWidth = 0;
+      let currentSpeed = 0;
+      let lastTime = 0;
+      let hovering = false;
+      let interacting = false;
+      let interactionTimer;
+
+      const wrap = (value) => (loopWidth ? ((value % loopWidth) + loopWidth) % loopWidth : value);
+
+      const measure = () => {
+        loopWidth = clones.length ? clones[0].getBoundingClientRect().left - originals[0].getBoundingClientRect().left : 0;
+      };
+
+      const ensureLoop = () => {
+        if (clones.length) {
+          measure();
+          return;
+        }
+        if (viewport.scrollWidth <= viewport.clientWidth + 1) return;
+
+        for (let set = 0; set < 2; set++) {
+          originals.forEach((card) => {
+            const clone = card.cloneNode(true);
+            clone.setAttribute("aria-hidden", "true");
+            track.appendChild(clone);
+            clones.push(clone);
+          });
+        }
+        measure();
+      };
+
+      const pauseForInteraction = (delay) => {
+        interacting = true;
+        clearTimeout(interactionTimer);
+        interactionTimer = setTimeout(() => { interacting = false; }, delay);
+      };
+
+      const tick = (now) => {
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+        lastTime = now;
+
+        const paused = hovering || interacting || reduceMotion.matches || document.hidden;
+        const desired = loopWidth && !paused ? AUTO_SPEED : 0;
+        const tau = desired > currentSpeed ? 0.6 : 0.25;
+        currentSpeed += (desired - currentSpeed) * (1 - Math.exp(-dt / tau));
+        if (desired === 0 && currentSpeed < 0.05) currentSpeed = 0;
+
+        if (currentSpeed > 0 && loopWidth) {
+          viewport.scrollLeft = wrap(viewport.scrollLeft + currentSpeed * dt);
+        }
+
+        requestAnimationFrame(tick);
+      };
+
+      viewport.addEventListener("pointerover", (event) => {
+        if (event.pointerType === "touch") return;
+        if (event.target.closest(".prize")) hovering = true;
+      });
+      viewport.addEventListener("pointerout", (event) => {
+        if (event.pointerType === "touch") return;
+        const prize = event.target.closest(".prize");
+        if (!prize) return;
+        const next = event.relatedTarget;
+        if (next && next.closest && next.closest(".prize")) return;
+        hovering = false;
+      });
+
+      viewport.addEventListener("touchstart", () => {
+        interacting = true;
+        clearTimeout(interactionTimer);
+      }, { passive: true });
+      viewport.addEventListener("touchend", () => pauseForInteraction(1200), { passive: true });
+      viewport.addEventListener("touchcancel", () => pauseForInteraction(1200), { passive: true });
+      viewport.addEventListener("wheel", () => pauseForInteraction(800), { passive: true });
+
+      window.addEventListener("resize", ensureLoop);
+
+      ensureLoop();
+      requestAnimationFrame(tick);
+    });
+  <% end %>
+</section>
+
+<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <filter id="white-sticker" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="outline" />
+      <feFlood class="white-sticker__fill" result="white" />
+      <feComposite in="white" in2="outline" operator="in" result="sticker-outline" />
+      <feMerge>
+        <feMergeNode in="sticker-outline" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
+
 <section id="flight-path" class="flight-path">
     <header class="section-head">
         <h2 class="section-title">Five major stops</h2>
