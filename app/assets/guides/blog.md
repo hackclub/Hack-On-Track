@@ -24,9 +24,18 @@ Getting ruby ready
 So we are going to use mise as this is recommended.
 
 Choose your operating system:
-- [Windows](#chapter-1-getting-ruby-windows-2)
-- [macOS](#chapter-1-getting-ruby-macos-3)
-- [Ubuntu or Debian](#chapter-1-getting-ruby-ubuntu-4)
+- [Github Codespace](#chapter-1-getting-ruby-codespaces-2)
+- [Windows](#chapter-1-getting-ruby-windows-3)
+- [macOS](#chapter-1-getting-ruby-macos-4)
+- [Ubuntu or Debian](#chapter-1-getting-ruby-ubuntu-5)
+
+### Codespaces
+
+Easiest option just using the rails template
+Go to [https://github.com/codespaces/templates](https://github.com/codespaces/templates)
+and select ruby on rails and wait for it to spin up 
+
+This method should be free as long as you don't run the rails server for 75 hours in a month.
 
 ### Windows
 
