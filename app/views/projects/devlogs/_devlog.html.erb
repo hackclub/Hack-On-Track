@@ -4,7 +4,9 @@
             <h3 class="timeline-entry__title"><%= devlog.title %></h3>
             <span class="timeline-entry__duration num"><%= format_duration(devlog.seconds) %></span>
         </div>
-        <p class="timeline-entry__body"><%= devlog.description %></p>
+        <div class="timeline-entry__body">
+            <%= render_devlog_description(devlog) %>
+        </div>
         <div class="timeline-entry__meta">
             <time datetime="<%= devlog.created_at.iso8601 %>"><%= devlog.created_at.strftime("%b %-d, %Y") %></time>
         </div>

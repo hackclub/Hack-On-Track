@@ -51,6 +51,16 @@ RSpec.describe "Projects", type: :request do
       expect(response.body).to include("Try Project")
       expect(response.body).to include("Source Code")
     end
+
+    it "renders devlog descriptions as markdown" do
+      project = create(:project, user: user, code_url: "", playable_url: "")
+      create(:devlog, project: project, title: "Progress", description: "Built **the thing**")
+
+      get project_path(project)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("<strong>the thing</strong>")
+    end
   end
 
   describe "GET /projects/new" do
