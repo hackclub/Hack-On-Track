@@ -74,7 +74,7 @@ RSpec.describe Guide do
         "Make it Pretty",
         "Make it Your Own"
                                                ])
-      expect(guide.step_count).to eq(33)
+      expect(guide.step_count).to eq(34)
     end
 
     it "raises NotFound for a guide outside the allowlist" do
