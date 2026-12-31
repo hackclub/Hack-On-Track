@@ -16,7 +16,7 @@ RSpec.describe "Guides", type: :request do
       expect(response.body).to include("Make a Blog")
       expect(response.body).to include("Learn to make a blog using ruby on rails")
       expect(response.body).to include('<b class="num">9</b>')
-      expect(response.body).to include('<b class="num">33</b>')
+      expect(response.body).to include('<b class="num">34</b>')
       expect(response.body).to include("Start the guide")
       expect(response.body).to include(guide_path("blog"))
       expect(response.body).to include("#chapter-1-getting-ruby")
