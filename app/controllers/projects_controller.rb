@@ -56,7 +56,9 @@ class ProjectsController < ApplicationController
   end
 
   def destroy
-    return if @project.ships.where(status: %i[ approved pending ])
+    if @project.ships.where(status: %i[ approved pending ]).exists?
+      return redirect_to project_path(@project), alert: "You cannot delete a project with approved or pending ships."
+    end
     @project.destroy
     redirect_to projects_path, notice: "Project was deleted."
   end

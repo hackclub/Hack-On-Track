@@ -95,4 +95,34 @@ module IconsHelper
       ].compact)
     end
   end
+
+  def trash_icon(width: 16, height: 16, color: "currentColor", label: nil, **options)
+    attributes = {
+      xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
+      width: width, height: height, fill: "none", stroke: color,
+      "stroke-width" => 2, "stroke-linecap" => "round", "stroke-linejoin" => "round",
+      class: "icon icon--trash"
+    }
+
+    if label.present?
+      attributes[:role] = "img"
+      attributes[:aria] = { label: label }
+    else
+      attributes[:aria] = { hidden: "true" }
+      attributes[:focusable] = "false"
+    end
+
+    attributes.merge!(options)
+
+    tag.svg(**attributes) do
+      safe_join([
+        (tag.title(label) if label.present?),
+        tag.path(d: "M3 6h18"),
+        tag.path(d: "M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"),
+        tag.path(d: "M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"),
+        tag.path(d: "M10 11v6"),
+        tag.path(d: "M14 11v6")
+      ].compact)
+    end
+  end
 end

@@ -36,7 +36,15 @@
             <div class="project-meta__actions-owner">
                 <%= link_to edit_project_path(@project), class: "btn btn-tertiary" do %>
                     <%= pencil_icon() %>
-                    Edit Project
+                    Edit
+                <% end %>
+                <%= button_to project_path(@project),
+                    method: :delete,
+                    class: "btn btn-tertiary project-meta__delete",
+                    title: "Delete Project",
+                    aria: { label: "Delete Project" },
+                    form: { class: "project-meta__delete-form", data: { turbo_confirm: "Delete this project and all of its devlogs? This cannot be undone." } } do %>
+                    <%= trash_icon(width: 16, height: 16) %>
                 <% end %>
             </div>
         </div>

@@ -125,9 +125,31 @@ main {
     justify-content: space-between;
 }
 
-.project-meta__actions-default a,
-.project-meta__actions-owner a {
+.project-meta__actions-default a {
     width: 100%;
+}
+
+.project-meta__actions-owner {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.25rem;
+}
+
+.project-meta__actions-owner > a {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+.project-meta__delete-form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.project-meta__delete {
+    width: 44px;
+    padding: 0;
+    color: var(--orbit-pink-soft);
 }
 
 .project-ai-declaration {
