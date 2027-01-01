@@ -97,6 +97,9 @@
       const track = section.querySelector(".prizes__track");
       if (!viewport || !track) return;
 
+      // Drop clones left over from a Turbo-cached copy of this page.
+      track.querySelectorAll(".prize[aria-hidden]").forEach((clone) => clone.remove());
+
       const originals = Array.from(track.querySelectorAll(".prize"));
       if (originals.length === 0) return;
 
@@ -105,6 +108,8 @@
       let clones = [];
       let loopWidth = 0;
       let currentSpeed = 0;
+      // Auto-scroll distance, applied as a transform on top of scrollLeft.
+      let offset = 0;
       let lastTime = 0;
       let hovering = false;
       let interacting = false;
@@ -114,6 +119,27 @@
 
       const measure = () => {
         loopWidth = clones.length ? clones[0].getBoundingClientRect().left - originals[0].getBoundingClientRect().left : 0;
+      };
+
+      const render = () => {
+        track.style.transform = offset ? `translate3d(${-offset}px, 0, 0)` : "";
+      };
+
+      // Hand the auto-scroll distance back to scrollLeft, so manual scrolling starts from what is on screen.
+      const settle = () => {
+        if (!offset) return;
+        const position = Math.round(wrap(viewport.scrollLeft + offset));
+        offset = 0;
+        render();
+        viewport.scrollLeft = position;
+      };
+
+      // The user is scrolling: stop at once instead of easing out underneath them.
+      const takeOver = () => {
+        interacting = true;
+        clearTimeout(interactionTimer);
+        currentSpeed = 0;
+        settle();
       };
 
       const ensureLoop = () => {
@@ -135,12 +161,18 @@
       };
 
       const pauseForInteraction = (delay) => {
-        interacting = true;
+        takeOver();
         clearTimeout(interactionTimer);
         interactionTimer = setTimeout(() => { interacting = false; }, delay);
       };
 
       const tick = (now) => {
+        // Stop once Turbo has swapped this page out.
+        if (!section.isConnected) {
+          window.removeEventListener("resize", ensureLoop);
+          return;
+        }
+
         const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
         lastTime = now;
 
@@ -151,7 +183,13 @@
         if (desired === 0 && currentSpeed < 0.05) currentSpeed = 0;
 
         if (currentSpeed > 0 && loopWidth) {
-          viewport.scrollLeft = wrap(viewport.scrollLeft + currentSpeed * dt);
+          // scrollLeft gets rounded to whole or device pixels, which makes slow motion stutter.
+          // A transform keeps the fractions.
+          const scrolled = viewport.scrollLeft;
+          offset = wrap(scrolled + offset + currentSpeed * dt) - scrolled;
+          render();
+        } else if (paused) {
+          settle();
         }
 
         requestAnimationFrame(tick);
@@ -170,16 +208,15 @@
         hovering = false;
       });
 
-      viewport.addEventListener("touchstart", () => {
-        interacting = true;
-        clearTimeout(interactionTimer);
-      }, { passive: true });
+      viewport.addEventListener("touchstart", takeOver, { passive: true });
       viewport.addEventListener("touchend", () => pauseForInteraction(1200), { passive: true });
       viewport.addEventListener("touchcancel", () => pauseForInteraction(1200), { passive: true });
       viewport.addEventListener("wheel", () => pauseForInteraction(800), { passive: true });
+      viewport.addEventListener("keydown", () => pauseForInteraction(800));
 
       window.addEventListener("resize", ensureLoop);
 
+      track.style.willChange = "transform";
       ensureLoop();
       requestAnimationFrame(tick);
     });
